@@ -20,15 +20,15 @@
                   required
                 />
               </div>
-              <button type="submit" class="btn btn-success w-100">
-                <span class="spinner-border spinner-border-sm me-2"></span>
+              <button :disabled="authStore.isLoading" type="submit" class="btn btn-success w-100">
+                <span v-if="authStore.isLoading" class="spinner-border spinner-border-sm me-2"></span>
                 Create Account
               </button>
               <div v-if="error" class="alert alert-danger mt-3 mb-0">{{ error }}</div>
             </form>
             <p class="mt-3 form-label text-center">
               Already have an account?
-              <a href="#">Login here</a>
+              <router-link :to="APP_ROUTE_NAMES.SIGN_IN">Login here</router-link>
             </p>
           </div>
         </div>
@@ -39,10 +39,13 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { useSwal } from '@/utility/useSwal';
+import { useSwal } from '@/composibles/useSwal';
+import { APP_ROUTE_NAMES } from '@/constants/routeName';
+import { useAuthStore } from '@/stores/authStore';
 const { showSuccess, showError } = useSwal();
 const router = useRouter()
 const error = ref("");
+const authStore = useAuthStore();
 const form = reactive({
     email: "",
     password: "",
@@ -52,12 +55,13 @@ const handleSignUp = async() => {
     try {
         error.value = "";
         console.log(form);
+        await authStore.signUpUser(form.email, form.password)
         showSuccess("Account created successfully");
 
     }
-    catch(error) {
-        error.value = error.message
-        showError(error.message)
+    catch(err) {
+        error.value = err.message
+        showError(err.message)
     }
 }
 

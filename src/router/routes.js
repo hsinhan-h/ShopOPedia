@@ -8,6 +8,8 @@ import ProductList from '@/views/product/ProductList.vue'
 import ProductUpsert from '@/views/product/ProductUpsert.vue'
 import { APP_ROUTE_NAMES } from '@/constants/routeName'
 import NotFound from '@/views/auth/NotFound.vue'
+import { useAuthStore } from '@/stores/authStore'
+import { initializeAuth } from 'firebase/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -46,18 +48,51 @@ const router = createRouter({
       path: '/product-list',
       name: APP_ROUTE_NAMES.PRODUCT_LIST,
       component: ProductList,
+      beforeEnter: [isAdmin],
     },
     {
       path: '/product-create',
       name: APP_ROUTE_NAMES.PRODUCT_CREATE,
       component: ProductUpsert,
+      beforeEnter: [isAdmin],
     },
     {
       path: '/product-update/:id',
       name: APP_ROUTE_NAMES.PRODUCT_UPDATE,
       component: ProductUpsert,
+      beforeEnter: [isAdmin],
     },
   ],
 })
+
+router.beforeEach(async (toString, from) => {
+  const authStore = useAuthStore()
+  if (!authStore.initialized) {
+    await authStore.initializeAuth()
+  }
+})
+
+function isAdmin() {
+  const authStore = useAuthStore()
+  console.log('Auth Store:', authStore.isAuthenticated)
+  if (authStore.isAuthenticated) {
+    if (authStore.isAdmin) {
+      return true
+    } else {
+      return { name: APP_ROUTE_NAMES.ACCESS_DENIED }
+    }
+  } else {
+    return { name: APP_ROUTE_NAMES.SIGN_IN }
+  }
+}
+
+function isAuthenticated() {
+  const authStore = useAuthStore()
+  if (authStore.isAuthenticated) {
+    return true
+  } else {
+    return { name: APP_ROUTE_NAMES.SIGN_IN }
+  }
+}
 
 export default router

@@ -19,11 +19,14 @@
         </li>
         <li class="nav-item">
           <router-link class="nav-link active" aria-current="page"
-          :to="{name: APP_ROUTE_NAMES.PRODUCT_CREATE}"
-          >Add Product</router-link>
+          :to="{name: APP_ROUTE_NAMES.CONTACT_US}"
+          >Contact Us</router-link>
         </li>
       </ul>
       <ul class="d-flex navbar-nav">
+        <li class="nav-link" v-if="authStore.isAuthenticated">
+          Welcome, {{ authStore.user?.email }}
+        </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="bi bi-laptop"></i>
@@ -33,15 +36,20 @@
             <li><button @click="themeStore.setTheme('dark')" class="dropdown-item"><i class="bi bi-moon-fill"></i> Dark</button></li>
           </ul>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" v-if="!authStore.isAuthenticated">
           <router-link class="nav-link active" aria-current="page"
           :to="{name: APP_ROUTE_NAMES.SIGN_IN}"
           >Sign In</router-link>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" v-if="!authStore.isAuthenticated">
           <router-link class="nav-link active" aria-current="page"
           :to="{name: APP_ROUTE_NAMES.SIGN_UP}"
           >Sign Up</router-link>
+        </li>
+        <li class="nav-item" v-if="authStore.isAuthenticated">
+          <button class="nav-link"
+          @click="[authStore.signOutUser(), router.push({name: APP_ROUTE_NAMES.HOME})]"
+          >Sign Out</button>
         </li>
       </ul>
     </div>
@@ -53,7 +61,9 @@
 import { APP_ROUTE_NAMES } from '@/constants/routeName';
 import { useRouter } from 'vue-router';
 import { useThemeStore } from '@/stores/themeStore';
+import { useAuthStore } from '@/stores/authStore';
 
 const router = useRouter();
 const themeStore = useThemeStore();
+const authStore = useAuthStore();
 </script>
