@@ -9,7 +9,6 @@ import ProductUpsert from '@/views/product/ProductUpsert.vue'
 import { APP_ROUTE_NAMES } from '@/constants/routeName'
 import NotFound from '@/views/auth/NotFound.vue'
 import { useAuthStore } from '@/stores/authStore'
-import { initializeAuth } from 'firebase/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
