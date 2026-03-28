@@ -30,6 +30,7 @@ export const useAuthStore = defineStore('authStore', () => {
           initialized.value = true
         } else {
           clearUser()
+          initialized.value = true
         }
         resolve()
       })
